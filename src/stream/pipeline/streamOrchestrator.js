@@ -9,6 +9,7 @@ const singleScene = require("../scenes/singleChartScene");
 const multiScene = require("../scenes/multiChartScene");
 const watchlistScene = require("../scenes/watchlistScene");
 const overviewScene = require("../scenes/marketOverviewScene");
+const sessionManager = require("./sessionManager");
 
 const sceneMap = {
   single: singleScene,
@@ -29,6 +30,11 @@ let state = {
 
 function resolveScene(scene = "single") {
   return sceneMap[String(scene).toLowerCase()] || singleScene;
+}
+async function buildFrame() {
+  const session = sessionManager.getActive();
+  const { pngBuffer } = await session.renderFrame();
+  return pngBuffer;
 }
 
 function normalizeRotation(rotation = {}) {

@@ -12,6 +12,23 @@ async function main() {
     const app = createApp();
     const port = Number(process.env.PORT || 8080);
 
+    // Load broadcast state from redis and reconcile (if broadcast subsystem present)
+    try {
+      const { broadcastManager } = require("./broadcast/index");
+      if (
+        broadcastManager &&
+        typeof broadcastManager.loadStateFromStore === "function"
+      ) {
+        logger.info("Restoring broadcast state from Redis...");
+        await broadcastManager.loadStateFromStore();
+      }
+    } catch (e) {
+      logger.warn(
+        { e },
+        "Broadcast subsystem not available during startup recovery",
+      );
+    }
+
     app.listen(port, () => {
       logger.info(`YT Chart System running on http://localhost:${port}`);
     });

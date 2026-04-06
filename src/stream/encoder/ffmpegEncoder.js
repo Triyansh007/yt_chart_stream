@@ -27,6 +27,10 @@ class FFmpegEncoder {
     const ffmpegPath = process.env.FFMPEG_PATH || "ffmpeg";
 
     const args = [
+      "-fflags",
+      "+genpts",
+      "-max_interleave_delta",
+      "0",
       "-hide_banner",
       "-loglevel",
       "warning",

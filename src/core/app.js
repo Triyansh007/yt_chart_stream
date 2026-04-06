@@ -21,6 +21,24 @@ function createApp() {
 
   app.use("/api/v1", routes);
 
+  // Broadcast control routes (mobile operator API)
+  // Mounted at /api/broadcast
+  try {
+    const broadcastRoutes = require("../broadcast/routes/broadcastRoutes");
+    app.use("/api/broadcast", broadcastRoutes);
+  } catch (err) {
+    // If broadcast subsystem is not present yet, log a warning but keep app running
+    logger.warn({ err }, "Broadcast routes not mounted (missing subsystem)");
+  }
+
+  // Cluster control routes (protected)
+  try {
+    const clusterRoutes = require("../cluster/routes/clusterRoutes");
+    app.use("/api/cluster", clusterRoutes);
+  } catch (err) {
+    logger.warn({ err }, "Cluster routes not mounted (missing subsystem)");
+  }
+
   app.use((req, res) => {
     res.status(404).json({
       ok: false,
